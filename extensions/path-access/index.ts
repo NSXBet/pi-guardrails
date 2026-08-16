@@ -35,10 +35,18 @@ import {
   resolveAllowedPaths,
 } from "./grants";
 import {
+  recordSessionEscalationApproval,
+  sessionEscalation,
+} from "../session-escalation-prompt";
+import {
   createPathAccessPromptComponent,
   type PromptResult,
   promptOptions,
 } from "./prompt";
+import {
+  recordSessionEscalationApproval,
+  sessionEscalation,
+} from "../session-escalation-prompt";
 import { createPathAccessRule, type PathAccessMeta } from "./rules";
 import { isReadOnlyTool, targetsForTool } from "./targets";
 
@@ -126,6 +134,12 @@ export default async function pathAccess(pi: ExtensionAPI) {
     for (const absolutePath of targets) {
       const safety = await checkTarget(absolutePath);
       if (safety.kind === "safe") continue;
+
+      const escalationRule = "path-access.outside-workspace";
+      sessionEscalation.configure(
+        config.permissionGate?.sessionEscalation,
+      );
+      if (sessionEscalation.isGranted(escalationRule)) continue;
 
       if (config.pathAccess.mode === "block" || !ctx.hasUI) {
         emitActionBlocked(pi, {
@@ -268,6 +282,12 @@ export default async function pathAccess(pi: ExtensionAPI) {
       }
 
       if (result === "allow-file-once" || result === "allow-dir-once") {
+        await recordSessionEscalationApproval(
+          ctx,
+          escalationRule,
+          config.permissionGate?.sessionEscalation,
+          "confirmation",
+        );
         continue;
       }
 
@@ -281,6 +301,12 @@ export default async function pathAccess(pi: ExtensionAPI) {
         );
         acceptedGrants.push(grant);
         await persistGrant(grant);
+        await recordSessionEscalationApproval(
+          ctx,
+          escalationRule,
+          config.permissionGate?.sessionEscalation,
+          "confirmation",
+        );
         continue;
       }
 
@@ -303,6 +329,12 @@ export default async function pathAccess(pi: ExtensionAPI) {
         );
         acceptedGrants.push(grant);
         await persistGrant(grant);
+        await recordSessionEscalationApproval(
+          ctx,
+          escalationRule,
+          config.permissionGate?.sessionEscalation,
+          "confirmation",
+        );
         continue;
       }
 

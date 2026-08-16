@@ -8,6 +8,7 @@ function mount(
   command: string,
   description = "recursive delete",
   inputGuardMs = 0,
+  meta?: { agentReason?: string; approvalId?: string },
 ) {
   let captured: ConfirmResult | undefined;
   const done = (result: ConfirmResult) => {
@@ -23,6 +24,7 @@ function mount(
     command,
     description,
     inputGuardMs,
+    meta,
   )(tui, NOOP_THEME, {}, done);
 
   return {
@@ -73,6 +75,19 @@ describe("createPermissionGateConfirmComponent", () => {
     const { component, result } = mount("rm -rf /");
     component.handleInput("x");
     expect(result()).toBeUndefined();
+  });
+
+  it("renders agent reason and approval id when provided", () => {
+    const { component } = mount("rm -rf /", "recursive delete", {
+      agentReason: "cleaning throwaway build dir",
+      approvalId: "apr-123",
+    });
+    const rendered = component.render(80);
+    const output = Array.isArray(rendered)
+      ? rendered.join("\n")
+      : String(rendered);
+    expect(output).toContain("cleaning throwaway build dir");
+    expect(output).toContain("apr-123");
   });
 
   it("rendered footer contains the stop hint", () => {
