@@ -49,7 +49,7 @@ describe("outside-workspace plausibility filter", () => {
       ['pnpm exec ctx7 docs /websites/apisix "routes"', "pnpm exec"],
       ['yarn dlx ctx7 docs /websites/apisix "routes"', "yarn dlx"],
       ['uvx ctx7 docs /websites/apisix "routes"', "uvx"],
-      ["ctx7 skills install /aliou/pi-guardrails", "skills install"],
+      ["ctx7 skills install /yurifrl/pi-guardrails", "skills install"],
     ])("ignores the library id in %s (%s)", async (command) => {
       await expect(extract(command)).resolves.toEqual([]);
     });
@@ -87,7 +87,7 @@ describe("outside-workspace plausibility filter", () => {
   describe("other identifier-shaped arguments", () => {
     it("ignores owner/repo slugs", async () => {
       await expect(
-        extract("gh pr view 12 --repo /aliou/pi-guardrails"),
+        extract("gh pr view 12 --repo /yurifrl/pi-guardrails"),
       ).resolves.toEqual([]);
     });
 
@@ -112,7 +112,7 @@ describe("outside-workspace plausibility filter", () => {
 
     it("ignores git ssh remotes", async () => {
       await expect(
-        extract("git clone git@github.com:aliou/pi-guardrails.git"),
+        extract("git clone git@github.com:yurifrl/pi-guardrails.git"),
       ).resolves.toEqual([]);
     });
   });
@@ -154,8 +154,8 @@ describe("outside-workspace plausibility filter", () => {
     it.each([
       ["kubectl logs pod/api-server-1", ["/work/project/pod/api-server-1"]],
       [
-        "gh pr view 12 --repo aliou/pi-guardrails",
-        ["/work/project/aliou/pi-guardrails"],
+        "gh pr view 12 --repo yurifrl/pi-guardrails",
+        ["/work/project/yurifrl/pi-guardrails"],
       ],
     ])("%s", async (command, expected) => {
       await expect(extract(command)).resolves.toEqual(expected);
