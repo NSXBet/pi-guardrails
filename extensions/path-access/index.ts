@@ -25,6 +25,10 @@ import {
   GUARDRAILS_PROMPT_OPENED_EVENT,
   setupLegacyPromptEventAlias,
 } from "../../src/shared/events";
+import {
+  recordSessionEscalationApproval,
+  sessionEscalation,
+} from "../session-escalation-prompt";
 import { piDocumentationPaths } from "./dynamic-resources";
 import {
   createPendingGrant,
@@ -43,10 +47,6 @@ import {
   type PromptResult,
   promptOptions,
 } from "./prompt";
-import {
-  recordSessionEscalationApproval,
-  sessionEscalation,
-} from "../session-escalation-prompt";
 import { createPathAccessRule, type PathAccessMeta } from "./rules";
 import { isReadOnlyTool, targetsForTool } from "./targets";
 
@@ -136,9 +136,7 @@ export default async function pathAccess(pi: ExtensionAPI) {
       if (safety.kind === "safe") continue;
 
       const escalationRule = "path-access.outside-workspace";
-      sessionEscalation.configure(
-        config.permissionGate?.sessionEscalation,
-      );
+      sessionEscalation.configure(config.permissionGate?.sessionEscalation);
       if (sessionEscalation.isGranted(escalationRule)) continue;
 
       if (config.pathAccess.mode === "block" || !ctx.hasUI) {
