@@ -34,8 +34,11 @@ import {
   sessionEscalation,
 } from "../session-escalation-prompt";
 import { isCommandAllowed, saveCommandSessionGrant } from "./grants";
+import {
+  confirmDangerousCommand,
+  type ConfirmResult,
+} from "./confirm";
 import { consumeApproval, issueApproval, peekApproval } from "./guidance";
-import { createPermissionGateConfirmComponent } from "./prompt";
 import {
   collectGuidancePatterns,
   createPermissionGateRule,
@@ -322,7 +325,6 @@ export default async function permissionGate(pi: ExtensionAPI) {
           return textResult(`[guardrails] ${reason}`);
         }
 
-        type ConfirmResult = "allow" | "allow-session" | "deny" | "stop";
         const promptOpened = createPromptOpenedPayload({
           feature: "permissionGate",
           action: safety.action,
@@ -334,25 +336,11 @@ export default async function permissionGate(pi: ExtensionAPI) {
 
         let result: ConfirmResult;
         try {
-          const customResult = await ctx.ui.custom<ConfirmResult>(
-            createPermissionGateConfirmComponent(command, safety.reason, undefined, {
-              agentReason,
-              approvalId: id,
-            }),
-          );
-          if (customResult === undefined) {
-            const selection = await ctx.ui.select(
-              `Dangerous command: ${safety.reason}`,
-              ["Allow once", "Allow for session", "Deny", "Decline and stop"],
-            );
-            if (selection === "Allow once") result = "allow";
-            else if (selection === "Allow for session")
-              result = "allow-session";
-            else if (selection === "Decline and stop") result = "stop";
-            else result = "deny";
-          } else {
-            result = customResult;
-          }
+          result = await confirmDangerousCommand(ctx.ui, {
+            command,
+            reason: safety.reason,
+            meta: { agentReason, approvalId: id },
+          });
         } finally {
           pi.events.emit(
             GUARDRAILS_PROMPT_CLOSED_EVENT,
@@ -572,32 +560,10 @@ export default async function permissionGate(pi: ExtensionAPI) {
 
     let result: ConfirmResult;
     try {
-      const customResult = await ctx.ui.custom<ConfirmResult>(
-        createPermissionGateConfirmComponent(
-          command,
-          safety.reason,
-          config.prompts.inputGuardMs,
-        ),
-        {
-          blocked: {
-            kind: "permission",
-            message: "Guardrails approval required",
-          },
-        },
-      );
-      if (customResult === undefined) {
-        const indentedCommand = command.replace(/^/gm, "    ");
-        const selection = await ctx.ui.select(
-          `Dangerous command: ${safety.reason}\n\n${indentedCommand}`,
-          ["Allow once", "Allow for session", "Deny", "Decline and stop"],
-        );
-        if (selection === "Allow once") result = "allow";
-        else if (selection === "Allow for session") result = "allow-session";
-        else if (selection === "Decline and stop") result = "stop";
-        else result = "deny";
-      } else {
-        result = customResult;
-      }
+      result = await confirmDangerousCommand(ctx.ui, {
+        command,
+        reason: safety.reason,
+      });
     } finally {
       pi.events.emit(
         GUARDRAILS_PROMPT_CLOSED_EVENT,
