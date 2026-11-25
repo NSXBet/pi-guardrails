@@ -24,7 +24,6 @@ import {
   it,
   vi,
 } from "vitest";
-import { configLoader, type ResolvedConfig } from "../../src/shared/config";
 import * as configModule from "../../src/shared/config";
 import {
   GUARDRAILS_ACTION_BLOCKED_EVENT,
@@ -49,24 +48,6 @@ function setRawConfig(raw: Record<string, unknown> | null) {
   mockModule.__setRawConfig(raw);
 }
 
-function makeConfig(overrides: Record<string, unknown> = {}): ResolvedConfig {
-  // Partial on purpose: the hook under test only reads the fields below.
-  return {
-    enabled: true,
-    features: { permissionGate: true, policies: true, pathAccess: true },
-    delegation: { timeoutMs: 1000 },
-    prompts: { inputGuardMs: 0 },
-    permissionGate: {
-      patterns: [{ pattern: "dangerous-cmd", description: "test danger" }],
-      useBuiltinMatchers: false,
-      requireConfirmation: true,
-      allowedPatterns: [],
-      autoDenyPatterns: [],
-      ...overrides,
-    },
-  } as unknown as ResolvedConfig;
-}
-
 // Control the config the hook sees without touching the real config loader.
 vi.mock("../../src/shared/config", () => {
   const state = {
@@ -77,6 +58,8 @@ vi.mock("../../src/shared/config", () => {
     return {
       enabled: true,
       features: { permissionGate: true, policies: true, pathAccess: true },
+      delegation: { timeoutMs: 1000 },
+      prompts: { inputGuardMs: 0 },
       permissionGate: {
         patterns: [{ pattern: "dangerous-cmd", description: "test danger" }],
         useBuiltinMatchers: false,
@@ -99,6 +82,7 @@ vi.mock("../../src/shared/config", () => {
     },
     configLoader: {
       load: vi.fn().mockResolvedValue(undefined),
+      loadProject: vi.fn().mockResolvedValue(undefined),
       save: vi.fn().mockResolvedValue(undefined),
       getConfig: vi.fn(() => makeConfig()),
       getRawConfig: vi.fn(() => state.rawConfig),
@@ -171,7 +155,6 @@ describe("permissionGate extension hook", () => {
   let toolCallHandler: ToolCallHandler | undefined;
 
   beforeEach(async () => {
-    vi.mocked(configLoader.getConfig).mockImplementation(() => makeConfig());
     clearYoloSessionState();
     pi = createMock<ExtensionAPI>();
     await permissionGate(pi);
@@ -266,11 +249,9 @@ describe("permissionGate extension hook", () => {
   });
 
   it("checks dangerous PowerShell tool commands", async () => {
-    vi.mocked(configLoader.getConfig).mockReturnValue(
-      makeConfig({
-        patterns: [{ pattern: "Remove-Item", description: "recursive delete" }],
-      }),
-    );
+    setPermissionGate({
+      patterns: [{ pattern: "Remove-Item", description: "recursive delete" }],
+    });
     assert(toolCallHandler, "tool_call handler should be registered");
 
     const ctx = createCtx({
@@ -294,17 +275,15 @@ describe("permissionGate extension hook", () => {
   });
 
   it("auto-deny returns terminate: true when the pattern opts in", async () => {
-    vi.mocked(configLoader.getConfig).mockReturnValue(
-      makeConfig({
-        autoDenyPatterns: [
-          {
-            pattern: "sleep-wait",
-            description: "do not sleep-wait",
-            terminate: true,
-          },
-        ],
-      }),
-    );
+    setPermissionGate({
+      autoDenyPatterns: [
+        {
+          pattern: "sleep-wait",
+          description: "do not sleep-wait",
+          terminate: true,
+        },
+      ],
+    });
 
     assert(toolCallHandler, "tool_call handler should be registered");
     const result = await toolCallHandler(
@@ -325,11 +304,9 @@ describe("permissionGate extension hook", () => {
   });
 
   it("auto-deny without terminate keeps today's result shape", async () => {
-    vi.mocked(configLoader.getConfig).mockReturnValue(
-      makeConfig({
-        autoDenyPatterns: [{ pattern: "sleep-wait", description: "no" }],
-      }),
-    );
+    setPermissionGate({
+      autoDenyPatterns: [{ pattern: "sleep-wait", description: "no" }],
+    });
 
     assert(toolCallHandler, "tool_call handler should be registered");
     const result = await toolCallHandler(
@@ -741,9 +718,9 @@ describe("permissionGate extension hook", () => {
     it("restores slash-command yolo after reload", async () => {
       const command = registeredCommand("guardrails:yolo");
       assert(command, "guardrails:yolo should be registered");
-      const sessionStartCall = (pi.on.mock.calls as unknown[][]).find(
+      const sessionStartCall = (pi.on.mock.calls as unknown[][]).filter(
         ([event]) => event === "session_start",
-      );
+      ).at(-1);
       const sessionStart = sessionStartCall?.[1] as
         | ExtensionHandler<never, unknown>
         | undefined;
@@ -816,8 +793,10 @@ describe("permissionGate extension hook", () => {
 
   describe("guardrails-yolo flag and env activation", () => {
     function registeredSessionStart(mockedPi: DeepMocked<ExtensionAPI>) {
+      // bindProjectConfig registers its own session_start handler first; the
+      // yolo activation handler is the extension's own and therefore last.
       const calls: unknown[][] = mockedPi.on.mock.calls;
-      return calls.find(([event]) => event === "session_start")?.[1] as
+      return calls.filter(([event]) => event === "session_start").at(-1)?.[1] as
         | ExtensionHandler<never, unknown>
         | undefined;
     }

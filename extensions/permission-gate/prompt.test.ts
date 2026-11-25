@@ -78,7 +78,7 @@ describe("createPermissionGateConfirmComponent", () => {
   });
 
   it("renders agent reason and approval id when provided", () => {
-    const { component } = mount("rm -rf /", "recursive delete", {
+    const { component } = mount("rm -rf /", "recursive delete", 0, {
       agentReason: "cleaning throwaway build dir",
       approvalId: "apr-123",
     });

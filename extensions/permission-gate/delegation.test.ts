@@ -22,6 +22,8 @@ const state: { autoDeny: string[]; requireConfirmation: boolean } = {
 vi.mock("../../src/shared/config", () => ({
   configLoader: {
     load: vi.fn(async () => undefined),
+    loadProject: vi.fn(async () => undefined),
+    getRawConfig: vi.fn(() => null),
     getConfig: vi.fn(
       () =>
         ({
@@ -54,6 +56,12 @@ async function setup(decide?: GuardrailsDelegate["decide"]) {
     }),
     appendEntry,
     registerEntryRenderer: vi.fn(),
+    // The fork registers a yolo command, a flag, and the run-anyway tool at setup.
+    registerCommand: vi.fn(),
+    registerFlag: vi.fn(),
+    registerTool: vi.fn(),
+    registerShortcut: vi.fn(),
+    getFlag: vi.fn(() => undefined),
   } as unknown as ExtensionAPI;
 
   const decideSpy = vi.fn(decide ?? (() => undefined));

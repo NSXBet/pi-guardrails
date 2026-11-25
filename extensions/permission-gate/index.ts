@@ -45,7 +45,6 @@ import {
   matchGuidancePattern,
 } from "./rules";
 
-type ConfirmResult = "allow" | "allow-session" | "deny" | "stop";
 const YOLO_STATUS_KEY = "guardrails-yolo";
 const YOLO_SESSION_STATE_KEY = "__PI_GUARDRAILS_YOLO_SESSION__";
 
@@ -338,6 +337,7 @@ export default async function permissionGate(pi: ExtensionAPI) {
             command,
             reason: safety.reason,
             meta: { agentReason, approvalId: id },
+            inputGuardMs: config.prompts.inputGuardMs,
           });
         } finally {
           pi.events.emit(
@@ -565,6 +565,7 @@ export default async function permissionGate(pi: ExtensionAPI) {
       result = await confirmDangerousCommand(ctx.ui, {
         command,
         reason: safety.reason,
+        inputGuardMs: config.prompts.inputGuardMs,
       });
     } finally {
       pi.events.emit(

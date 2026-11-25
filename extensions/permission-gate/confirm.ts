@@ -70,9 +70,11 @@ export async function confirmDangerousCommand(
         command: string;
         reason: string;
         meta?: { agentReason?: string; approvalId?: string };
+        /** Quiet period before the ANSI fallback accepts answers (config.prompts.inputGuardMs). */
+        inputGuardMs?: number;
     },
 ): Promise<ConfirmResult> {
-    const { command, reason, meta } = args;
+    const { command, reason, meta, inputGuardMs } = args;
 
     const askDialog = ui.askDialog;
     if (typeof askDialog === "function") {
@@ -118,11 +120,12 @@ export async function confirmDangerousCommand(
     }
 
     const customResult = await ui.custom<ConfirmResult>(
-        createPermissionGateConfirmComponent(command, reason, meta),
+        createPermissionGateConfirmComponent(command, reason, inputGuardMs, meta),
     );
     if (customResult !== undefined) return customResult;
+    const indentedCommand = command.replace(/^/gm, "    ");
     const selection = await ui.select(
-        `Dangerous command: ${reason}`,
+        `Dangerous command: ${reason}\n\n${indentedCommand}`,
         [...CONFIRM_LABELS],
     );
     return labelToResult(selection);

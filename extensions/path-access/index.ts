@@ -39,10 +39,6 @@ import {
   resolveAllowedPaths,
 } from "./grants";
 import {
-  recordSessionEscalationApproval,
-  sessionEscalation,
-} from "../session-escalation-prompt";
-import {
   createPathAccessPromptComponent,
   type PromptResult,
   promptOptions,
@@ -51,6 +47,9 @@ import { createPathAccessRule, type PathAccessMeta } from "./rules";
 import { isReadOnlyTool, targetsForTool } from "./targets";
 
 type FlaggedSafety = Extract<Safety<PathAccessMeta>, { kind: "dangerous" }>;
+
+/** Session-escalation group shared by the pre-check and the confirmation loops. */
+const escalationRule = "path-access.outside-workspace";
 
 export default async function pathAccess(pi: ExtensionAPI) {
   await configLoader.load();
@@ -135,7 +134,6 @@ export default async function pathAccess(pi: ExtensionAPI) {
       const safety = await checkTarget(absolutePath);
       if (safety.kind === "safe") continue;
 
-      const escalationRule = "path-access.outside-workspace";
       sessionEscalation.configure(config.permissionGate?.sessionEscalation);
       if (sessionEscalation.isGranted(escalationRule)) continue;
 
