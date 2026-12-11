@@ -118,33 +118,7 @@ pi install git@github.com:yurifrl/pi-guardrails.git
 
 After installing, run the onboarding command to choose a starting setup: `/guardrails:onboarding`. You can change everything later with `/guardrails:settings`.
 
-<<<<<<< HEAD
 [![Guardrails onboarding walkthrough](https://assets.aliou.me/github/aliou/pi-guardrails/v0.22.0/onboarding.gif)](https://assets.aliou.me/github/aliou/pi-guardrails/v0.22.0/onboarding.mp4)
-||||||| parent of 87d4b78 (chore: brand Guardrails fork)
-```text
-/guardrails:onboarding
-```
-
-[![Guardrails onboarding walkthrough](https://assets.aliou.me/github/aliou/pi-guardrails/v0.12.0/onboarding.gif)](https://assets.aliou.me/github/aliou/pi-guardrails/v0.12.0/onboarding.mp4)
-
-You can change everything later with:
-
-```text
-/guardrails:settings
-```
-=======
-```text
-/guardrails:onboarding
-```
-
-[Guardrails onboarding walkthrough](https://github.com/yurifrl/pi-guardrails)
-
-You can change everything later with:
-
-```text
-/guardrails:settings
-```
->>>>>>> 87d4b78 (chore: brand Guardrails fork)
 
 ## Included extensions
 
@@ -154,13 +128,7 @@ Protects files like `.env`, private keys, local credentials, database dumps, or 
 
 [![Guardrails policies and settings walkthrough](https://assets.aliou.me/github/aliou/pi-guardrails/v0.22.0/policies.gif)](https://assets.aliou.me/github/aliou/pi-guardrails/v0.22.0/policies.mp4)
 
-<<<<<<< HEAD
 Use `/guardrails:examples` to add common policy and command presets without replacing your existing config.
-||||||| parent of 87d4b78 (chore: brand Guardrails fork)
-[![Guardrails policies and settings walkthrough](https://assets.aliou.me/github/aliou/pi-guardrails/v0.12.0/policies.gif)](https://assets.aliou.me/github/aliou/pi-guardrails/v0.12.0/policies.mp4)
-=======
-[Guardrails policies and settings walkthrough](https://github.com/yurifrl/pi-guardrails)
->>>>>>> 87d4b78 (chore: brand Guardrails fork)
 
 [![Guardrails examples command walkthrough](https://assets.aliou.me/github/aliou/pi-guardrails/v0.22.0/examples.gif)](https://assets.aliou.me/github/aliou/pi-guardrails/v0.22.0/examples.mp4)
 
@@ -168,21 +136,7 @@ Use `/guardrails:examples` to add common policy and command presets without repl
 
 Checks tool calls that target paths outside the current working directory. It can allow, block, or ask before Pi accesses files elsewhere on your machine; in ask mode, you can allow a file or a directory once, for the session, or always. By default, checks apply to both reads and writes outside the workspace, and "always" grants are saved to the project config — both are configurable through `/guardrails:settings`.
 
-<<<<<<< HEAD
 [![Guardrails path access prompt walkthrough](https://assets.aliou.me/github/aliou/pi-guardrails/v0.22.0/path-access.gif)](https://assets.aliou.me/github/aliou/pi-guardrails/v0.22.0/path-access.mp4)
-||||||| parent of 87d4b78 (chore: brand Guardrails fork)
-It can allow, block, or ask before Pi accesses files elsewhere on your machine. In ask mode, you can allow one file or a directory once, for the session, or always.
-
-Granted paths are stored in `pathAccess.allowedPaths` as explicit `{ kind, path }` entries: `file` matches the exact path, `directory` matches the directory and its descendants. Edit them through `/guardrails:settings` (Path Access → Allowed paths, Tab toggles file/directory) or directly in the settings file. Paths support `~/` for home. Existing configs using the legacy string form (trailing `/` for directories) are migrated automatically.
-
-[![Guardrails path access prompt walkthrough](https://assets.aliou.me/github/aliou/pi-guardrails/v0.12.0/path-access.gif)](https://assets.aliou.me/github/aliou/pi-guardrails/v0.12.0/path-access.mp4)
-=======
-It can allow, block, or ask before Pi accesses files elsewhere on your machine. In ask mode, you can allow one file or a directory once, for the session, or always.
-
-Granted paths are stored in `pathAccess.allowedPaths` as explicit `{ kind, path }` entries: `file` matches the exact path, `directory` matches the directory and its descendants. Edit them through `/guardrails:settings` (Path Access → Allowed paths, Tab toggles file/directory) or directly in the settings file. Paths support `~/` for home. Existing configs using the legacy string form (trailing `/` for directories) are migrated automatically.
-
-[Guardrails path access prompt walkthrough](https://github.com/yurifrl/pi-guardrails)
->>>>>>> 87d4b78 (chore: brand Guardrails fork)
 
 ### permission-gate
 
@@ -190,7 +144,6 @@ Detects dangerous bash commands before they run — recursive deletes, privilege
 
 Command, policy, and path checks also look inside command and process substitutions, so a risky call wrapped in `$(...)` is still caught.
 
-<<<<<<< HEAD
 [![Guardrails permission gate walkthrough](https://assets.aliou.me/github/aliou/pi-guardrails/v0.22.0/permission-gate.gif)](https://assets.aliou.me/github/aliou/pi-guardrails/v0.22.0/permission-gate.mp4)
 
 ### herdr
@@ -204,11 +157,6 @@ Approval prompts also report `blocked` program status (OSC 7501) natively throug
 Before permission-gate or path-access prompts you, other extensions can decide for you. If every registered delegate allows the action, it runs without a prompt; if any blocks it, it is blocked; anything else, including a timeout, falls back to the usual prompt. Each decision shows up under the tool call as a `[guardrails]` line.
 
 See [docs/decision-delegation.md](docs/decision-delegation.md) for the rules and how to write a delegate, with runnable examples in `examples/delegates/` — including a classifier-model delegate you can copy and tune for your own policies.
-||||||| parent of 87d4b78 (chore: brand Guardrails fork)
-[![Guardrails permission gate walkthrough](https://assets.aliou.me/github/aliou/pi-guardrails/v0.12.0/permission-gate.gif)](https://assets.aliou.me/github/aliou/pi-guardrails/v0.12.0/permission-gate.mp4)
-=======
-[Guardrails permission gate walkthrough](https://github.com/yurifrl/pi-guardrails)
->>>>>>> 87d4b78 (chore: brand Guardrails fork)
 
 ## Extension events
 
@@ -227,29 +175,7 @@ Project settings apply only after Pi trusts the folder (`/trust`, then restart P
 
 Approval prompts wait for `prompts.inputGuardMs` milliseconds of input inactivity before accepting an answer (default `1000`). Each keypress restarts the delay, preventing keystrokes intended for the editor from answering a prompt that just opened. Set it to `0` to disable the guard.
 
-<<<<<<< HEAD
 Saved files include a `$schema` field for editor autocomplete and validation; the schema is committed at [`schema.json`](schema.json).
-||||||| parent of 87d4b78 (chore: brand Guardrails fork)
-Use the examples command to add common policy and command presets without replacing your existing config:
-
-```text
-/guardrails:examples
-```
-
-[![Guardrails examples command walkthrough](https://assets.aliou.me/github/aliou/pi-guardrails/v0.12.0/examples.gif)](https://assets.aliou.me/github/aliou/pi-guardrails/v0.12.0/examples.mp4)
-
-The available presets live in [`extensions/guardrails/commands/settings/examples.ts`](extensions/guardrails/commands/settings/examples.ts).
-=======
-Use the examples command to add common policy and command presets without replacing your existing config:
-
-```text
-/guardrails:examples
-```
-
-[Guardrails examples command walkthrough](https://github.com/yurifrl/pi-guardrails)
-
-The available presets live in [`extensions/guardrails/commands/settings/examples.ts`](extensions/guardrails/commands/settings/examples.ts).
->>>>>>> 87d4b78 (chore: brand Guardrails fork)
 
 ## Similar but different
 
